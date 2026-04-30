@@ -40,6 +40,7 @@ class User(UserMixin, db.Model):
     checkins = db.relationship('CheckIn', backref='volunteer', lazy='dynamic')
     evaluations = db.relationship('Evaluation', backref='volunteer', lazy='dynamic')
     material_receives = db.relationship('MaterialReceive', backref='volunteer', lazy='dynamic')
+    duration_records = db.relationship('DurationRecord', backref='user', lazy='dynamic')
     
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -80,6 +81,9 @@ class Activity(db.Model):
     registrations = db.relationship('Registration', backref='activity', lazy='dynamic')
     materials = db.relationship('Material', backref='activity', lazy='dynamic')
     evaluations = db.relationship('Evaluation', backref='activity', lazy='dynamic')
+    checkins = db.relationship('CheckIn', backref='activity', lazy='dynamic')
+    duration_records = db.relationship('DurationRecord', backref='activity', lazy='dynamic')
+    material_receives = db.relationship('MaterialReceive', backref='activity', lazy='dynamic')
     
     def get_registered_count(self):
         return self.registrations.filter(Registration.status != 'cancelled').count()

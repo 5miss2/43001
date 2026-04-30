@@ -11,9 +11,6 @@ class Config:
     
     REMEMBER_COOKIE_DURATION = timedelta(days=7)
     
-    ADMIN_NAME = '志愿者招募管理系统'
-    ADMIN_LOGIN_TEMPLATE = 'admin/login.html'
-    
     UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), 'uploads')
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024
     

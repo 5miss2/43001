@@ -13,9 +13,11 @@ from app.models import (
 
 class AdminModelView(ModelView):
     def is_accessible(self):
-        return current_user.is_authenticated and (
-            current_user.role and (current_user.role.name in ['超级管理员', '管理员'])
-        )
+        if not current_user.is_authenticated:
+            return False
+        if not current_user.role:
+            return False
+        return current_user.role.name in ['超级管理员', '管理员', '活动组织者']
     
     def inaccessible_callback(self, name, **kwargs):
         flash('请先登录以访问管理后台。', 'warning')
