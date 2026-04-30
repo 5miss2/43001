@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}仪表板 - 志愿者招募管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">仪表板</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('admin.index') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-gear me-1"></i>进入管理后台
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title opacity-75">总活动数</h6>
+                        <h2 class="mb-0">{{ stats.total_activities }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-event" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title opacity-75">进行中活动</h6>
+                        <h2 class="mb-0">{{ stats.active_activities }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-check" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title opacity-75">我的报名</h6>
+                        <h2 class="mb-0">{{ stats.my_registrations }}</h2>
+                    </div>
+                    <i class="bi bi-clipboard-check" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title opacity-75">我的签到</h6>
+                        <h2 class="mb-0">{{ stats.my_checkins }}</h2>
+                    </div>
+                    <i class="bi bi-check2-circle" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>最新活动</span>
+                <a href="{{ url_for('main.activities') }}" class="btn btn-sm btn-outline-primary">
+                    查看全部
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_activities %}
+                <div class="list-group list-group-flush">
+                    {% for activity in recent_activities %}
+                    <a href="{{ url_for('main.activity_detail', activity_id=activity.id) }}" 
+                       class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ activity.title }}</h6>
+                            <small class="text-muted">{{ activity.start_time.strftime('%Y-%m-%d') }}</small>
+                        </div>
+                        <p class="mb-1 text-muted small">
+                            <i class="bi bi-geo-alt me-1"></i>{{ activity.location or '待定' }}
+                            <span class="ms-3">
+                                <i class="bi bi-people me-1"></i>{{ activity.get_registered_count() }} / {{ activity.max_volunteers or '不限' }}
+                            </span>
+                        </p>
+                        <span class="badge bg-{{ 'success' if activity.status == 'published' else 'secondary' }}">
+                            {{ activity.status }}
+                        </span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">暂无活动</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>我的报名记录</span>
+                <a href="{{ url_for('main.my_registrations') }}" class="btn btn-sm btn-outline-primary">
+                    查看全部
+                </a>
+            </div>
+            <div class="card-body">
+                {% if my_registrations %}
+                <div class="list-group list-group-flush">
+                    {% for reg in my_registrations %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ reg.activity.title }}</h6>
+                            <span class="badge bg-{{ 
+                                'success' if reg.status == 'approved' else 
+                                'warning' if reg.status == 'pending' else 
+                                'danger' if reg.status == 'rejected' else 'secondary' }}">
+                                {{ reg.status }}
+                            </span>
+                        </div>
+                        <p class="mb-1 text-muted small">
+                            报名时间：{{ reg.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </p>
+                        {% if reg.checked_in %}
+                        <span class="badge bg-info"><i class="bi bi-check-circle me-1"></i>已签到</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-4">暂无报名记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

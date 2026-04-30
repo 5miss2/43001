@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}{{ activity.title }} - 志愿者招募管理系统{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('main.activities') }}">活动列表</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ activity.title }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">{{ activity.title }}</h4>
+                <span class="badge bg-{{ 
+                    'success' if activity.status == 'published' else 
+                    'warning' if activity.status == 'draft' else 'secondary' }}">
+                    {{ activity.status }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <strong><i class="bi bi-calendar me-2"></i>活动时间</strong>
+                        <p class="text-muted mb-0">
+                            {{ activity.start_time.strftime('%Y-%m-%d %H:%M') }}
+                            <br>至 {{ activity.end_time.strftime('%Y-%m-%d %H:%M') }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong><i class="bi bi-calendar-plus me-2"></i>报名时间</strong>
+                        <p class="text-muted mb-0">
+                            {% if activity.registration_start and activity.registration_end %}
+                            {{ activity.registration_start.strftime('%Y-%m-%d %H:%M') }}
+                            <br>至 {{ activity.registration_end.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}
+                            活动发布后即可报名
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong><i class="bi bi-geo-alt me-2"></i>活动地点</strong>
+                        <p class="text-muted mb-0">{{ activity.location or '待定' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong><i class="bi bi-people me-2"></i>报名人数</strong>
+                        <p class="text-muted mb-0">
+                            {{ activity.get_registered_count() }} 人已报名
+                            {% if activity.max_volunteers > 0 %}
+                            / 最多 {{ activity.max_volunteers }} 人
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% if activity.category %}
+                    <div class="col-md-6">
+                        <strong><i class="bi bi-tag me-2"></i>活动分类</strong>
+                        <p class="text-muted mb-0">{{ activity.category }}</p>
+                    </div>
+                    {% endif %}
+                    {% if activity.contact_person or activity.contact_phone %}
+                    <div class="col-md-6">
+                        <strong><i class="bi bi-telephone me-2"></i>联系方式</strong>
+                        <p class="text-muted mb-0">
+                            {{ activity.contact_person }}
+                            {% if activity.contact_person and activity.contact_phone %} - {% endif %}
+                            {{ activity.contact_phone }}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if activity.description %}
+                <h5>活动描述</h5>
+                <div class="bg-light p-3 rounded mb-4">
+                    {{ activity.description }}
+                </div>
+                {% endif %}
+
+                {% if activity.required_skills %}
+                <h5>所需技能</h5>
+                <div class="bg-light p-3 rounded mb-4">
+                    {{ activity.required_skills }}
+                </div>
+                {% endif %}
+
+                {% if activity.benefits %}
+                <h5>志愿者福利</h5>
+                <div class="bg-light p-3 rounded mb-4">
+                    {{ activity.benefits }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">报名状态</h5>
+            </div>
+            <div class="card-body">
+                {% if registration %}
+                <div class="alert alert-info">
+                    <strong>您已报名此活动</strong>
+                    <hr class="my-2">
+                    <p class="mb-1">报名状态: 
+                        <span class="badge bg-{{ 
+                            'success' if registration.status == 'approved' else 
+                            'warning' if registration.status == 'pending' else 
+                            'danger' if registration.status == 'rejected' else 'secondary' }}">
+                            {{ registration.status }}
+                        </span>
+                    </p>
+                    <p class="mb-0">报名时间: {{ registration.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+                
+                {% if registration.checked_in %}
+                <div class="alert alert-success mb-0">
+                    <i class="bi bi-check-circle me-2"></i>您已签到
+                </div>
+                {% endif %}
+                
+                {% else %}
+                {% if activity.is_registration_open() %}
+                {% if activity.max_volunteers == 0 or activity.get_registered_count() < activity.max_volunteers %}
+                <button type="button" class="btn btn-primary btn-lg w-100 mb-3" data-bs-toggle="modal" data-bs-target="#registerModal">
+                    <i class="bi bi-person-plus me-2"></i>立即报名
+                </button>
+                {% else %}
+                <div class="alert alert-warning mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>报名人数已满
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="alert alert-secondary mb-0">
+                    <i class="bi bi-clock me-2"></i>报名时间已截止或未开始
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if not registration %}
+<div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">活动报名</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('main.register_activity', activity_id=activity.id) }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="motivation" class="form-label">报名动机</label>
+                        <textarea class="form-control" id="motivation" name="motivation" rows="3"
+                                  placeholder="请描述您的报名动机"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="skills" class="form-label">相关技能</label>
+                        <textarea class="form-control" id="skills" name="skills" rows="2"
+                                  placeholder="请描述您的相关技能"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="availability" class="form-label">可用时间</label>
+                        <input type="text" class="form-control" id="availability" name="availability"
+                               placeholder="例如：周末全天，工作日晚上">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">确认报名</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
