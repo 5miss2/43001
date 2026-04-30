@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}我的评价 - 志愿者招募管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">我的评价</h1>
+</div>
+
+{% if evaluations %}
+<div class="row g-4">
+    {% for eval in evaluations %}
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ eval.activity.title }}</strong>
+                    <small class="text-muted ms-2">
+                        评价时间: {{ eval.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </small>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        {% for i in range(1, 6) %}
+                        {% if i <= eval.rating %}
+                        <i class="bi bi-star-fill text-warning"></i>
+                        {% else %}
+                        <i class="bi bi-star text-muted"></i>
+                        {% endif %}
+                        {% endfor %}
+                        <span class="ms-2 text-muted">({{ eval.rating }}分)</span>
+                    </div>
+                    {% if eval.is_anonymous %}
+                    <span class="badge bg-secondary">匿名评价</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                {% if eval.comment %}
+                <p class="card-text mb-3">{{ eval.comment }}</p>
+                {% endif %}
+                
+                <div class="row g-3">
+                    {% if eval.organization_rating %}
+                    <div class="col-md-4">
+                        <div class="bg-light p-2 rounded">
+                            <small class="text-muted">组织评分</small>
+                            <div>
+                                {% for i in range(1, 6) %}
+                                {% if i <= eval.organization_rating %}
+                                <i class="bi bi-star-fill text-warning"></i>
+                                {% else %}
+                                <i class="bi bi-star text-muted"></i>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if eval.environment_rating %}
+                    <div class="col-md-4">
+                        <div class="bg-light p-2 rounded">
+                            <small class="text-muted">环境评分</small>
+                            <div>
+                                {% for i in range(1, 6) %}
+                                {% if i <= eval.environment_rating %}
+                                <i class="bi bi-star-fill text-warning"></i>
+                                {% else %}
+                                <i class="bi bi-star text-muted"></i>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if eval.experience_rating %}
+                    <div class="col-md-4">
+                        <div class="bg-light p-2 rounded">
+                            <small class="text-muted">体验评分</small>
+                            <div>
+                                {% for i in range(1, 6) %}
+                                {% if i <= eval.experience_rating %}
+                                <i class="bi bi-star-fill text-warning"></i>
+                                {% else %}
+                                <i class="bi bi-star text-muted"></i>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-4" aria-label="评价列表分页">
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('main.my_evaluations', page=pagination.prev_num) }}">上一页</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">上一页</span>
+        </li>
+        {% endif %}
+        
+        {% for page_num in pagination.iter_pages() %}
+        {% if page_num %}
+        {% if page_num == pagination.page %}
+        <li class="page-item active">
+            <span class="page-link">{{ page_num }}</span>
+        </li>
+        {% else %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('main.my_evaluations', page=page_num) }}">{{ page_num }}</a>
+        </li>
+        {% endif %}
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">...</span>
+        </li>
+        {% endif %}
+        {% endfor %}
+        
+        {% if pagination.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('main.my_evaluations', page=pagination.next_num) }}">下一页</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">下一页</span>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-star text-muted" style="font-size: 3rem;"></i>
+        <h4 class="mt-3 text-muted">暂无评价</h4>
+        <p class="text-muted">您还没有对任何活动进行评价。</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

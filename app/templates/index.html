@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 志愿者招募管理系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="jumbotron bg-primary text-white rounded-3 p-5 mb-5">
+            <h1 class="display-4 fw-bold">志愿者招募管理系统</h1>
+            <p class="lead">基于 Python 开发，完整实现活动发布、在线报名、审核录用、签到打卡、时长统计、物资领取、服务评价等核心功能</p>
+            <hr class="my-4 bg-white opacity-50">
+            <p>全流程线上化闭环管理，满足志愿者招募管理全部需求</p>
+            {% if not current_user.is_authenticated %}
+            <div class="mt-4">
+                <a class="btn btn-light btn-lg me-3" href="{{ url_for('main.login') }}" role="button">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>登录系统
+                </a>
+                <a class="btn btn-outline-light btn-lg" href="{{ url_for('main.register') }}" role="button">
+                    <i class="bi bi-person-plus me-2"></i>志愿者注册
+                </a>
+            </div>
+            {% else %}
+            <div class="mt-4">
+                <a class="btn btn-light btn-lg" href="{{ url_for('main.dashboard') }}" role="button">
+                    <i class="bi bi-speedometer2 me-2"></i>进入仪表板
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center py-4">
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-3 mb-3 d-inline-block">
+                            <i class="bi bi-calendar-plus text-primary" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">活动发布</h5>
+                        <p class="card-text text-muted">灵活的活动发布机制，支持多种活动类型，可配置报名时间和人数限制</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center py-4">
+                        <div class="rounded-circle bg-success bg-opacity-10 p-3 mb-3 d-inline-block">
+                            <i class="bi bi-people-fill text-success" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">在线报名</h5>
+                        <p class="card-text text-muted">便捷的在线报名流程，支持志愿者个人信息管理，实时查看报名状态</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center py-4">
+                        <div class="rounded-circle bg-warning bg-opacity-10 p-3 mb-3 d-inline-block">
+                            <i class="bi bi-check2-square text-warning" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">审核录用</h5>
+                        <p class="card-text text-muted">完整的审核流程，支持多级审核，可查看报名详情和志愿者资料</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center py-4">
+                        <div class="rounded-circle bg-info bg-opacity-10 p-3 mb-3 d-inline-block">
+                            <i class="bi bi-geo-alt-fill text-info" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">签到打卡</h5>
+                        <p class="card-text text-muted">多种签到方式，支持手动签到和位置签到，实时记录签到时间</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center py-4">
+                        <div class="rounded-circle bg-secondary bg-opacity-10 p-3 mb-3 d-inline-block">
+                            <i class="bi bi-clock-history text-secondary" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">时长统计</h5>
+                        <p class="card-text text-muted">精确的服务时长计算，支持多种统计方式，可导出时长报表</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center py-4">
+                        <div class="rounded-circle bg-danger bg-opacity-10 p-3 mb-3 d-inline-block">
+                            <i class="bi bi-box-seam text-danger" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">物资管理</h5>
+                        <p class="card-text text-muted">完整的物资库存管理，支持物资领取和归还，记录物资流向</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
